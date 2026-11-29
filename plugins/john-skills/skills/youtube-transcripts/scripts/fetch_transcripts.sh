@@ -76,9 +76,8 @@ case "$URL" in
   *) URL="${URL}/videos" ;;
 esac
 
-for tool in yt-dlp ffmpeg; do
-  command -v "$tool" >/dev/null 2>&1 || { echo "Error: $tool not found on PATH" >&2; exit 1; }
-done
+# yt-dlp is the only dependency: it converts ttml -> srt itself, without ffmpeg.
+command -v yt-dlp >/dev/null 2>&1 || { echo "Error: yt-dlp not found on PATH" >&2; exit 1; }
 
 MAX_ARG=()
 if [ -n "$MAX" ]; then

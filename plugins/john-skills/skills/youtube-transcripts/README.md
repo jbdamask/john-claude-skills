@@ -30,18 +30,18 @@ To link a quote, convert its `[HH:MM:SS]` to seconds and append `&t=<seconds>s` 
 
 ## Prerequisites
 
-- **`yt-dlp`** and **`ffmpeg`** must be installed and on your `PATH`.
+- **`yt-dlp`** must be installed and on your `PATH`. `ffmpeg` is not needed.
 
   Check:
 
   ```bash
-  yt-dlp --version && ffmpeg -version | head -1
+  yt-dlp --version
   ```
 
   Install on macOS:
 
   ```bash
-  brew install yt-dlp ffmpeg
+  brew install yt-dlp
   ```
 
 - A `bash` shell (the script uses `set -euo pipefail`, arrays, and `shopt`).
