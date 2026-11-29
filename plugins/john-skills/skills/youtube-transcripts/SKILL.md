@@ -1,18 +1,19 @@
 ---
 name: youtube-transcripts
 description: >
-  Download transcripts (auto-captions) for videos from a YouTube channel within
-  a date range, as timestamped markdown linked back to the source video. Use
-  when the user wants to grab transcripts/subtitles/captions from a channel,
-  e.g. "download transcripts for all AI Daily Brief videos from July 2026",
-  "get the captions from this channel for last month", "pull transcripts
-  between two dates". Requires yt-dlp installed.
+  Download transcripts (auto-captions) for a single YouTube video, or for a
+  channel's videos within a date range, as timestamped markdown linked back to
+  the source video. Use when the user wants to grab transcripts/subtitles/
+  captions from a video or a channel, e.g. "get the transcript of this video",
+  "download transcripts for all AI Daily Brief videos from July 2026", "get the
+  captions from this channel for last month", "pull transcripts between two
+  dates". Requires yt-dlp installed.
 ---
 
-# YouTube Channel Transcripts
+# YouTube Transcripts
 
-Downloads English auto-caption transcripts for a channel's videos in a given
-date range and leaves one markdown file per video, with frontmatter linking it
+Downloads English auto-caption transcripts — for one video, or for a channel's
+videos in a given date range — and leaves one markdown file per video, with frontmatter linking it
 back to the source video. Lines are timestamped by default; `--no-timestamps`
 drops the times and leaves the prose.
 
@@ -28,19 +29,26 @@ If missing on macOS: `brew install yt-dlp`.
 
 ## Parameters
 
-- **channel_url** (required) — channel URL, e.g. `https://www.youtube.com/@AIDailyBrief/videos`. The `/videos` suffix is added automatically if absent.
-- **start** — inclusive start date, `YYYYMMDD`. Defaults to 7 days ago.
-- **end** — inclusive end date, `YYYYMMDD`. Defaults to today.
-- **max** (optional) — cap on number of transcripts.
+The first argument is either a video URL or a channel URL; the script tells
+them apart.
+
+- **video_url** — a single video: a `watch?v=`, `youtu.be/`, `/shorts/`, `/live/` or `/embed/` link. No dates or max; if given they're ignored. A `&list=` on the link is ignored too, so only that one video is fetched.
+- **channel_url** — channel URL, e.g. `https://www.youtube.com/@AIDailyBrief/videos`. The `/videos` suffix is added automatically if absent.
+- **start** (channel only) — inclusive start date, `YYYYMMDD`. Defaults to 7 days ago.
+- **end** (channel only) — inclusive end date, `YYYYMMDD`. Defaults to today.
+- **max** (optional, channel only) — cap on number of transcripts.
 - **--no-timestamps** (optional flag, goes first) — omit the `[HH:MM:SS]` prefixes. Still markdown, still with the same frontmatter; only the per-line times go away.
 - **--chunk N** (optional flag, goes first) — group the text into ~N-second paragraphs instead of one line per caption line. `--chunk 30` reads well as prose; the default is better for grepping and citing exact moments. Combines with `--no-timestamps` for plain paragraphs.
 
 Timestamps are the default — don't pass a flag for them. Output is always `.md`,
 and the intermediate `.srt` is never left behind.
 
-Ask the user for the channel URL if it isn't given.
+Ask the user for the video or channel URL if it isn't given.
 
-**If the request has no date range, ask for one before running.** An active
+For several specific videos, run the script once per video URL.
+
+**If a channel request has no date range, ask for one before running.** (A
+single video needs no dates — just run it.) An active
 channel can have thousands of videos, and a request that doesn't mention dates
 is far more likely to be an oversight than a request for the entire back
 catalog. Offer the last 7 days as the default and let the user widen it. Only
@@ -57,10 +65,17 @@ than relying on that.
 ## Usage
 
 ```bash
+scripts/fetch_transcripts.sh [--no-timestamps] [--chunk N] <video_url>
 scripts/fetch_transcripts.sh [--no-timestamps] [--chunk N] <channel_url> [start_YYYYMMDD] [end_YYYYMMDD] [max]
 ```
 
-Omitting the dates fetches the last 7 days and says so.
+For a channel, omitting the dates fetches the last 7 days and says so.
+
+Example — one video:
+
+```bash
+scripts/fetch_transcripts.sh "https://www.youtube.com/watch?v=lmQqiWQF_8I"
+```
 
 Example — all July 2026 videos from AI Daily Brief, as timestamped markdown:
 
@@ -116,6 +131,8 @@ needed.
 
 ## How it works
 
+- A single-video URL is passed to `yt-dlp` with `--no-playlist` and no date
+  filters; everything after the download is the same as for a channel.
 - Channels list newest-first, so the script uses `--break-match-filters` on the
   start date to stop walking the catalog once it passes below the range —
   it does not scan all videos.
@@ -141,7 +158,8 @@ needed.
 
 - `yt-dlp` exits non-zero when `--break-match-filters` or `--max-downloads`
   trips; the script treats those as normal completion.
-- If a video has no English auto-captions it's silently skipped.
+- In a channel run, a video with no English auto-captions is silently skipped.
+  For a single video the script says no transcript was saved and exits 1.
 - If YouTube throttles the caption downloads (HTTP 429), the script says so and
   exits 1 instead of reporting "No transcripts matched that range". Any
   transcripts that did come through are still converted and listed, with a

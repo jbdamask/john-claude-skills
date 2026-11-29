@@ -1,10 +1,11 @@
-# YouTube Channel Transcripts
+# YouTube Transcripts
 
-Download transcripts for a YouTube channel's videos within a date range. You get one markdown file per video, timestamped and linked back to the source.
+Download the transcript of a single YouTube video, or of a channel's videos within a date range. You get one markdown file per video, timestamped and linked back to the source.
 
 ## What it does
 
-- Walks a channel's uploads and pulls only the videos whose upload date falls inside your range — it does **not** scan the whole back catalog.
+- Given a video link, fetches just that video's transcript.
+- Given a channel link, walks its uploads and pulls only the videos whose upload date falls inside your range — it does **not** scan the whole back catalog.
 - Writes one `YYYYMMDD - Title [VIDEOID].md` per video into the current directory.
 - Leaves any files that were already in that directory untouched.
 
@@ -53,26 +54,35 @@ To link a quote, convert its `[HH:MM:SS]` to seconds and append `&t=<seconds>s` 
 
 Ask for transcripts in natural language, e.g.:
 
+- "get the transcript of https://www.youtube.com/watch?v=lmQqiWQF_8I"
 - "download transcripts for all AI Daily Brief videos from July 2026"
 - "get the captions from this channel for last month"
 - "pull transcripts between two dates"
 
+- **video_url** — a link to one video (`watch?v=`, `youtu.be/`, `/shorts/`, `/live/`). No dates needed.
 - **channel_url** — e.g. `https://www.youtube.com/@AIDailyBrief/videos` (the `/videos` suffix is added automatically). You'll be asked for this if you don't give it.
-- **start** and **end** — inclusive date bounds, `YYYYMMDD`. If your request doesn't mention a date range you'll be asked for one, since a busy channel can hold thousands of videos. The default is the last 7 days.
+- **start** and **end** (channels only) — inclusive date bounds, `YYYYMMDD`. If your request doesn't mention a date range you'll be asked for one, since a busy channel can hold thousands of videos. The default is the last 7 days.
 
 Optional:
 
-- **max** — cap on the number of transcripts.
+- **max** (channels only) — cap on the number of transcripts.
 - **`--no-timestamps`** — leave out the `[HH:MM:SS]` prefixes. Goes first.
 - **`--chunk N`** — group the text into ~N-second paragraphs rather than one line per caption line. Reads better as prose; harder to cite a precise moment from. Goes first.
 
 ## Running the script directly
 
 ```bash
+scripts/fetch_transcripts.sh [--no-timestamps] [--chunk N] <video_url>
 scripts/fetch_transcripts.sh [--no-timestamps] [--chunk N] <channel_url> [start_YYYYMMDD] [end_YYYYMMDD] [max]
 ```
 
-Last 7 days (the dates are optional):
+One video:
+
+```bash
+scripts/fetch_transcripts.sh "https://www.youtube.com/watch?v=lmQqiWQF_8I"
+```
+
+A channel's last 7 days (the dates are optional):
 
 ```bash
 scripts/fetch_transcripts.sh "https://www.youtube.com/@AIDailyBrief/videos"
