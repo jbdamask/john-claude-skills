@@ -6,7 +6,7 @@ description: >
   when the user wants to grab transcripts/subtitles/captions from a channel,
   e.g. "download transcripts for all AI Daily Brief videos from July 2026",
   "get the captions from this channel for last month", "pull transcripts
-  between two dates". Requires yt-dlp and ffmpeg installed.
+  between two dates". Requires yt-dlp installed.
 ---
 
 # YouTube Channel Transcripts
@@ -18,13 +18,13 @@ drops the times and leaves the prose.
 
 ## Requirements
 
-`yt-dlp` and `ffmpeg` must be on PATH.
+`yt-dlp` must be on PATH. Nothing else is needed — `ffmpeg` is not used.
 
 ```bash
-yt-dlp --version && ffmpeg -version | head -1
+yt-dlp --version
 ```
 
-If missing on macOS: `brew install yt-dlp ffmpeg`.
+If missing on macOS: `brew install yt-dlp`.
 
 ## Parameters
 
@@ -128,6 +128,10 @@ needed.
   one entry per phrase with no repetition, and `--convert-subs srt` turns it into
   a plain SRT. Requesting the right format beats deduplicating afterward — a
   transcript is allowed to contain genuinely repeated lines.
+- That ttml → srt step runs inside `yt-dlp` itself, in Python. `ffmpeg` is only
+  called when converting to some other target format, and `--skip-download`
+  means no media is fetched, so the skill has no `ffmpeg` dependency. Keep the
+  target as `srt` to keep it that way.
 - The ttml → srt conversion wraps each line in `<font …>` styling tags; both
   output paths strip them.
 - `scripts/srt_to_md.awk` does the `.md` formatting: it drops index and timestamp
@@ -138,6 +142,11 @@ needed.
 - `yt-dlp` exits non-zero when `--break-match-filters` or `--max-downloads`
   trips; the script treats those as normal completion.
 - If a video has no English auto-captions it's silently skipped.
+- If YouTube throttles the caption downloads (HTTP 429), the script says so and
+  exits 1 instead of reporting "No transcripts matched that range". Any
+  transcripts that did come through are still converted and listed, with a
+  warning that the list is incomplete. Tell the user it's a rate limit and to
+  retry later; don't loop on retries, which prolongs the throttling.
 - The script takes a snapshot of the directory before fetching, and only files
   that appear afterward are converted or cleaned up. Anything already present is
   counted, reported, and left untouched, whatever it's named — so running twice
