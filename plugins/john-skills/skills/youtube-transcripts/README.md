@@ -101,5 +101,6 @@ scripts/fetch_transcripts.sh --no-timestamps --chunk 30 "https://www.youtube.com
 - **Tested only on macOS.** The script has been exercised on Mac (including its default Bash 3.2) and not yet on Linux or Windows/WSL. It should work on any POSIX-ish `bash`, but treat non-Mac use as untested.
 - Transcripts come from YouTube's automatic captions, so expect the occasional misheard word — proper nouns especially.
 - `yt-dlp` exits non-zero when it stops early at a date boundary or download cap; the script treats those as normal completion.
+- If YouTube rate-limits the caption downloads (HTTP 429), the script tells you and exits non-zero. Wait a while and run the same command again.
 
 See [`SKILL.md`](./SKILL.md) for the full parameter reference and internals.

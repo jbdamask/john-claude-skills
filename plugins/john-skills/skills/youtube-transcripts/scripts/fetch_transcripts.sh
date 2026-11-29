@@ -107,7 +107,14 @@ is_ours() {
 # (channel is newest-first), so we don't scan the whole back catalog.
 # --max-downloads stops once the cap is hit. Both exit non-zero by design,
 # so we tolerate those specific cases.
-yt-dlp "$URL" \
+#
+# The output is also kept in a log so a rate limit can be told apart from an
+# empty date range afterward: yt-dlp reports HTTP 429 per video and carries on,
+# which otherwise looks exactly like "nothing matched".
+LOG="$(mktemp "${TMPDIR:-/tmp}/fetch_transcripts.XXXXXX")"
+trap 'rm -f "$LOG"' EXIT
+
+{ yt-dlp "$URL" \
   --break-match-filters "upload_date >= '$START'" \
   --match-filter "upload_date <= '$END'" \
   --lazy-playlist \
@@ -117,7 +124,14 @@ yt-dlp "$URL" \
   --sub-format ttml \
   --convert-subs srt \
   -o "%(upload_date)s - %(title)s [%(id)s].%(ext)s" \
-  "${MAX_ARG[@]+"${MAX_ARG[@]}"}" || true
+  "${MAX_ARG[@]+"${MAX_ARG[@]}"}" 2>&1 || true; } | tee "$LOG"
+
+RATE_LIMITED="$(grep -c 'HTTP Error 429' "$LOG" || true)"
+
+rate_limit_notice() {
+  echo ">> YouTube rate-limited this run (HTTP 429 Too Many Requests): $RATE_LIMITED caption download(s) were refused${1:-}." >&2
+  echo ">> Those videos do have captions; YouTube is throttling this network. Wait a while and run the same command again." >&2
+}
 
 srts=()
 skipped=0
@@ -134,6 +148,10 @@ if [ "$skipped" -gt 0 ]; then
 fi
 
 if [ "${#srts[@]}" -eq 0 ]; then
+  if [ "$RATE_LIMITED" -gt 0 ]; then
+    rate_limit_notice ", so no transcripts were saved"
+    exit 1
+  fi
   echo ">> No transcripts matched that range." >&2
   exit 0
 fi
@@ -174,3 +192,10 @@ rm -f "${srts[@]}"
 
 echo ">> Done. Transcripts:"
 ls -1 "${mds[@]}"
+
+# Some videos came through and some were throttled: say so, so a short list
+# isn't mistaken for the complete range.
+if [ "$RATE_LIMITED" -gt 0 ]; then
+  rate_limit_notice "; the list above is incomplete"
+  exit 1
+fi

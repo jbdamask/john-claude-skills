@@ -142,6 +142,11 @@ needed.
 - `yt-dlp` exits non-zero when `--break-match-filters` or `--max-downloads`
   trips; the script treats those as normal completion.
 - If a video has no English auto-captions it's silently skipped.
+- If YouTube throttles the caption downloads (HTTP 429), the script says so and
+  exits 1 instead of reporting "No transcripts matched that range". Any
+  transcripts that did come through are still converted and listed, with a
+  warning that the list is incomplete. Tell the user it's a rate limit and to
+  retry later; don't loop on retries, which prolongs the throttling.
 - The script takes a snapshot of the directory before fetching, and only files
   that appear afterward are converted or cleaned up. Anything already present is
   counted, reported, and left untouched, whatever it's named — so running twice
