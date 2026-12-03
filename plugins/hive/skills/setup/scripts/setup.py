@@ -16,7 +16,7 @@ never overwritten. A second run needs no answers: it reads hive/project.json.
 Answers (flags, or keys in the answers file): name, user (who the product is for and what it is for), fast_tests
 (the project's fast test command), spend (money caps), lead (the lead's bd actor name), updates (where the lead
 posts brief technical updates; a Slack DM is recommended), human_tasks (where the lead puts questions and tasks
-only the owner can do; a Notion Human Task Board link is recommended), labels (true/false: create the GitHub
+only the owner can do; a human task board in any tool the lead has a connector for, such as Notion, Linear or Jira, is recommended), labels (true/false: create the GitHub
 labels now; --no-github means false).
 """
 from __future__ import annotations
@@ -145,7 +145,7 @@ def answers(root: Path, a) -> tuple[dict, bool]:
         "updates": (given.get("updates") or "").strip()
         or "the lead's terminal session. DRAFT: a Slack DM is recommended, so updates reach the owner away from the terminal",
         "human_tasks": (given.get("human_tasks") or "").strip()
-        or "the lead's terminal session. DRAFT: a Notion Human Task Board is recommended; put its link here",
+        or "the lead's terminal session. DRAFT: a human task board is recommended (Notion, Linear, Jira or any tool the lead has a connector for); name the tool and put its link here",
         "main_branch": branch,
         "remote": "origin",
         "flow_since": dt.date.today().isoformat(),

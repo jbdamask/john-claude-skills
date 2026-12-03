@@ -44,7 +44,7 @@ The **general layer** is the same in every repo, and each run of the setup bring
 ```
 The skill asks eight questions in one message (name, who the product is for, the fast test command, money caps, the lead's name, whether to create the GitHub labels, where the lead posts updates, and where it puts questions and tasks only you can do), then runs `skills/setup/scripts/setup.py`. That script checks the prerequisites, writes both layers, runs `bd init` if needed, builds the agent definitions and the agent brief, runs `hive/tests`, creates the labels and commits. Run it again at any time to update: it asks nothing, keeps your files and says what changed.
 
-We recommend a Slack DM for the lead's brief technical updates and a Notion Human Task Board for the questions and tasks only you can do, so neither waits on you checking the lead's terminal. The lead's session then needs the Slack and Notion connectors.
+We recommend a Slack DM for the lead's brief technical updates and a human task board for the questions and tasks only you can do, so neither waits on you checking the lead's terminal. The board can live in any tool the lead's session has a connector for, such as Notion, Linear or Jira; the setup asks for its link. The lead's session also needs the Slack connector.
 
 Then start the lead with `HIVE_ROLE=lead claude` and open a GitHub issue with one sentence on what you want to see.
 
