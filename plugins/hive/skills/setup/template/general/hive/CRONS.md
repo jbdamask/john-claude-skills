@@ -1,6 +1,6 @@
 # Lead crons
 
-This table is the source of truth for the lead's scheduled jobs, because session jobs die with the session and expire after 7 days. A new lead creates any missing job with its prompt word for word, and writes the job id and expiry in its row each time it creates or renews one. Times are local. Prompts stay one line and point at repo files.
+This table is the schedule for the lead's jobs, because session jobs die with the session and expire 30 days after creation (7 days for jobs made on Claude Code before 2.1.330). A new lead creates any missing job with its prompt word for word. The setup rewrites this file, so live job ids and expiry dates never go in it: `python3 hive/tools/crons.py record <id> <job id>` keeps them in ~/.hive/{{slug}}/crons.json. Times are local. Prompts stay one line and point at repo files.
 
 | id | cron | prompt |
 |---|---|---|

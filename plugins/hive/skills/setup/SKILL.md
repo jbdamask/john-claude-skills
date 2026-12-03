@@ -10,7 +10,7 @@ description: Sets up an agent team in the current git repository (requires Beads
 The script does all the copying; you only ask the questions and run it.
 
 ## What it installs
-- The general layer, the same in every repo and updated by each run: rule files and role briefs in hive/, tools in hive/tools/ (roles, brief, generated, land, scratch, spec_brief, issue_check, team_use, term), guard hooks in hive/hooks/, their tests in hive/tests/, .beads/PRIME.md and .beads/PLANNING.md, the hooks in .claude/settings.json, the role agents in .claude/agents/, a short block in CLAUDE.md. hive/VERSION says which version.
+- The general layer, the same in every repo and updated by each run: rule files and role briefs in hive/, tools in hive/tools/ (roles, brief, generated, land, scratch, spec_brief, issue_check, team_use, term, crons), guard hooks in hive/hooks/, their tests in hive/tests/, .beads/PRIME.md and .beads/PLANNING.md, the hooks in .claude/settings.json, the role agents in .claude/agents/, a short block in CLAUDE.md. hive/VERSION says which version.
 - The project layer, written once from the answers and never overwritten: hive/project.json, VISION.md, PROJECT.md, PRINCIPLES.md, strategy/PRODUCT-TEST.md, REVIEW-CHECKLIST.md, DEFINITIONS.jsonl, GENERATED.json. Parts the user did not say are marked DRAFT.
 
 ## Steps
