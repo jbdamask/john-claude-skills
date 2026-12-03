@@ -2,7 +2,7 @@
 """Install, or update, the hive agent team in a git repository.
 
   setup.py [--repo PATH] [--answers FILE.json] [--name ...] [--user ...] [--fast-tests ...] [--spend ...]
-           [--lead ...] [--no-github] [--no-commit] [--skip-plugin-check]
+           [--lead ...] [--updates ...] [--human-tasks ...] [--no-github] [--no-commit] [--skip-plugin-check]
 
 The team needs Beads (bd): every task is a bead, and the agents, the spawn gate and the planner all read it.
 It also needs the gh command and the beads-planner plugin, 0.2.0 or later. Without bd the setup stops before
@@ -14,8 +14,10 @@ project rules, product test, principles, checklist, glossary, settings) is writt
 never overwritten. A second run needs no answers: it reads hive/project.json.
 
 Answers (flags, or keys in the answers file): name, user (who the product is for and what it is for), fast_tests
-(the project's fast test command), spend (money caps), lead (the lead's bd actor name), labels (true/false:
-create the GitHub labels now; --no-github means false).
+(the project's fast test command), spend (money caps), lead (the lead's bd actor name), updates (where the lead
+posts brief technical updates; a Slack DM is recommended), human_tasks (where the lead puts questions and tasks
+only the owner can do; a human task board in any tool the lead has a connector for, such as Notion, Linear or Jira, is recommended), labels (true/false: create the GitHub
+labels now; --no-github means false).
 """
 from __future__ import annotations
 
@@ -33,7 +35,7 @@ HERE = Path(__file__).resolve().parents[1]
 GENERAL = HERE / "template" / "general"
 PROJECT = HERE / "template" / "project"
 HOOKS = HERE / "template" / "settings-hooks.json"
-VERSION = "0.2.0"
+VERSION = "0.3.2"
 MANIFEST = "hive/general-files.json"
 RENDERED = {".md", ".json"}
 SLOT = re.compile(r"\{\{(\w+)\}\}")
@@ -123,7 +125,7 @@ def answers(root: Path, a) -> tuple[dict, bool]:
     if cfg_path.is_file():
         return json.loads(cfg_path.read_text(encoding="utf-8")), True
     given = json.loads(Path(a.answers).read_text(encoding="utf-8")) if a.answers else {}
-    for key in ("name", "user", "fast_tests", "spend", "lead"):
+    for key in ("name", "user", "fast_tests", "spend", "lead", "updates", "human_tasks"):
         if getattr(a, key, None):
             given[key] = getattr(a, key)
     missing = [k for k in ("name", "user", "fast_tests") if not given.get(k)]
@@ -140,6 +142,10 @@ def answers(root: Path, a) -> tuple[dict, bool]:
         "user": given["user"].strip(),
         "fast_tests": given["fast_tests"],
         "spend": given.get("spend") or "No pay-per-use API spend without the owner's yes; the cap is $0",
+        "updates": (given.get("updates") or "").strip()
+        or "the lead's terminal session. DRAFT: a Slack DM is recommended, so updates reach the owner away from the terminal",
+        "human_tasks": (given.get("human_tasks") or "").strip()
+        or "the lead's terminal session. DRAFT: a human task board is recommended (Notion, Linear, Jira or any tool the lead has a connector for); name the tool and put its link here",
         "main_branch": branch,
         "remote": "origin",
         "flow_since": dt.date.today().isoformat(),
@@ -161,7 +167,8 @@ def render(text: str, values: dict, as_json: bool) -> str:
 
 
 def values(cfg: dict) -> dict:
-    v = {k: cfg.get(k, "") for k in ("name", "slug", "owner", "lead", "user", "fast_tests", "spend")}
+    v = {k: cfg.get(k, "") for k in ("name", "slug", "owner", "lead", "user", "fast_tests", "spend",
+                                      "updates", "human_tasks")}
     v["version"] = VERSION
     return v
 
@@ -281,6 +288,8 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--fast-tests", dest="fast_tests")
     ap.add_argument("--spend")
     ap.add_argument("--lead")
+    ap.add_argument("--updates")
+    ap.add_argument("--human-tasks", dest="human_tasks")
     ap.add_argument("--no-github", action="store_true")
     ap.add_argument("--no-commit", action="store_true")
     ap.add_argument("--skip-plugin-check", action="store_true")
