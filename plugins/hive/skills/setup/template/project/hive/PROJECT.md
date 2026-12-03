@@ -18,4 +18,5 @@ DRAFT: written by the setup from the general case; {{owner}} rewrites them for t
 {{spend}}
 
 ## Reports
-Reports and questions for {{owner}} go to the lead's terminal session. DRAFT: name a channel here if {{owner}} wants them elsewhere.
+- **Updates** (an agent landed, a test broke, a check-in found nothing to do): {{updates}}. A few lines each, leading with what changed.
+- **Questions and tasks only {{owner}} can do** (rows 2 to 7 of "Who decides" in hive/TEAM.md, a key to add, an account to open): {{human_tasks}}. One item per question or task, with the recommendation and the safe default. The lead reads the answers there at each check-in.

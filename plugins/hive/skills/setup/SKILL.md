@@ -14,7 +14,7 @@ The script does all the copying; you only ask the questions and run it.
 - The project layer, written once from the answers and never overwritten: hive/project.json, VISION.md, PROJECT.md, PRINCIPLES.md, strategy/PRODUCT-TEST.md, REVIEW-CHECKLIST.md, DEFINITIONS.jsonl, GENERATED.json. Parts the user did not say are marked DRAFT.
 
 ## Steps
-1. If `hive/project.json` already exists, this is an update: ask nothing and go to step 3.
+1. If `hive/project.json` already exists, this is an update: ask nothing and go to step 3. If its hive/PROJECT.md "Reports" section still sends everything to the terminal, tell the user once, after step 4, that you recommend a Slack DM for updates and a Notion Human Task Board for their questions and tasks, set in that section.
 2. Ask the user these in ONE message, numbered, and wait for the answers:
    1. The project's name.
    2. Who the product's user is and what it is for, in a sentence or two.
@@ -22,7 +22,9 @@ The script does all the copying; you only ask the questions and run it.
    4. Money caps (e.g. "no pay-per-use API spend; $10 a day on X"). Default: no pay-per-use spend without their yes.
    5. The lead's name, used as its bd actor. Default: `lead`.
    6. Create the GitHub labels now? Default: yes.
-   Write the answers to a JSON file in your scratch folder with keys `name`, `user`, `fast_tests`, `spend`, `lead`, `labels` (true or false).
+   7. Where should the lead post brief technical updates? Recommended: a Slack DM to the user, so updates reach them away from the terminal (the lead's session needs the Slack connector). Default: the lead's terminal.
+   8. Where should the lead put questions and tasks only the user can do? Recommended: a Notion Human Task Board; ask for its link (the lead's session needs the Notion connector). Default: the lead's terminal.
+   Say before the list that you recommend setting up both 7 and 8. Write the answers to a JSON file in your scratch folder with keys `name`, `user`, `fast_tests`, `spend`, `lead`, `labels` (true or false), `updates` (e.g. "a Slack DM to @jane"), `human_tasks` (e.g. "the Notion Human Task Board at <link>"); leave `updates` or `human_tasks` out to keep the default.
 3. Run, from the repo root: `python3 <this skill's directory>/scripts/setup.py --answers <that file>` (on an update, no `--answers`). Add `--no-github` if the user said no to labels or has no GitHub remote yet.
 4. Show the user what the script printed: what it added, updated or kept, the test result, the commit, and the two next steps it ends with (start the lead with `HIVE_ROLE=lead claude`; open a GitHub issue with one sentence). If it stopped, show its message as is.
 

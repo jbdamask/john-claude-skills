@@ -2,6 +2,16 @@
 
 A Claude Code plugin that sets up an agent team in any git repository with one command, `/hive:setup`.
 
+## Why hive
+
+Most multi-agent tools are orchestrators: they let agents split up work, message each other and share a task list, and they leave you to work out how a request gets from an idea to shipped code. Hive supplies that path, a working process with an owner for every step.
+
+Every request goes through the same steps. You write a sentence in a GitHub issue. A spec writer turns it into a spec whose acceptance anyone can check with a yes or no, and a red team agent that wrote none of it tries to show it is wrong. You approve it by adding one label. Agents build it, the red team tests the evidence, and you get a done comment of at most 150 words. A list in hive/TEAM.md says which decisions are yours and which the lead makes without asking you.
+
+Hooks and tools hold the agents to the process, so it rests on code rather than on agents remembering instructions. Work reaches main only through a landing tool that merges, runs the tests and pushes if they pass. A spawn gate refuses a task that is not ready, and guards block a direct push to main and code edits outside a worktree. When agents make the same mistake twice, the fix is a new hook or test rather than another line of rules.
+
+Each agent does one task and exits. What it learned goes on the task in Beads, so a crash or a context reset loses nothing, and no idle agent pays to rebuild its context while it waits. The rules stay small: a test caps them at 150 lines, and a weekly gardener report shows which ones cost more than they return.
+
 ## Requires Beads
 
 **The team requires [Beads](https://github.com/steveyegge/beads), the `bd` task tracker.** Every task is a bead, and the agents, the spawn gate and the planner all read it. Without `bd` the setup stops before changing anything and tells you how to install it (`brew install beads`, or `npm install -g @beads/bd`).
@@ -20,7 +30,7 @@ It also needs:
 - **A small rule budget**: the team's rule files carry at most 150 rule lines, and a test holds it there.
 
 ## Two layers
-The **general layer** is the same in every repo, and each run of the setup brings it up to date (`hive/VERSION` says which version). The **project layer** is yours: your vision, product test, the checks every feature passes, your never-do list, the product reviewer's checklist and your glossary. The setup writes it once from six questions, marks what you did not say as DRAFT, and never overwrites it.
+The **general layer** is the same in every repo, and each run of the setup brings it up to date (`hive/VERSION` says which version). The **project layer** is yours: your vision, product test, the checks every feature passes, your never-do list, the product reviewer's checklist and your glossary. The setup writes it once from eight questions, marks what you did not say as DRAFT, and never overwrites it.
 
 ## Install
 ```
@@ -32,7 +42,9 @@ The **general layer** is the same in every repo, and each run of the setup bring
 ```
 /hive:setup
 ```
-The skill asks six questions in one message (name, who the product is for, the fast test command, money caps, the lead's name, whether to create the GitHub labels), then runs `skills/setup/scripts/setup.py`. That script checks the prerequisites, writes both layers, runs `bd init` if needed, builds the agent definitions and the agent brief, runs `hive/tests`, creates the labels and commits. Run it again at any time to update: it asks nothing, keeps your files and says what changed.
+The skill asks eight questions in one message (name, who the product is for, the fast test command, money caps, the lead's name, whether to create the GitHub labels, where the lead posts updates, and where it puts questions and tasks only you can do), then runs `skills/setup/scripts/setup.py`. That script checks the prerequisites, writes both layers, runs `bd init` if needed, builds the agent definitions and the agent brief, runs `hive/tests`, creates the labels and commits. Run it again at any time to update: it asks nothing, keeps your files and says what changed.
+
+We recommend a Slack DM for the lead's brief technical updates and a Notion Human Task Board for the questions and tasks only you can do, so neither waits on you checking the lead's terminal. The lead's session then needs the Slack and Notion connectors.
 
 Then start the lead with `HIVE_ROLE=lead claude` and open a GitHub issue with one sentence on what you want to see.
 
