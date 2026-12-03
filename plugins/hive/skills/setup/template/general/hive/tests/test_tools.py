@@ -1,4 +1,5 @@
-"""The team's tools: the spec brief check, the issue check, the rule budget, generated files, rule pointers, scratch."""
+"""The team's tools: the spec brief check, the issue check, the rule budget, generated files, rule pointers, scratch,
+the lead's job records."""
 import re
 import subprocess
 import sys
@@ -8,6 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "hive" / "tools"))
+import crons  # noqa: E402
 import issue_check  # noqa: E402
 import scratch  # noqa: E402
 import spec_brief  # noqa: E402
@@ -126,6 +128,31 @@ class Scratch(unittest.TestCase):
             self.assertEqual([p.name for p, _, _ in groups["open"]], ["e-ab-2-1"])
             self.assertEqual([p.name for p, _, _ in groups["unknown"]], ["e-zz-9"])
             self.assertEqual(groups["closed"][0][1], 10)
+
+
+class Crons(unittest.TestCase):
+    def test_the_shipped_schedule_has_rows(self):
+        self.assertIn("check-in", crons.rows(ROOT / "hive" / "CRONS.md"))
+
+    def test_records_live_outside_the_schedule_and_flag_renewals(self):
+        import datetime as dt
+        with tempfile.TemporaryDirectory() as d:
+            md, state = Path(d) / "CRONS.md", Path(d) / "home" / "crons.json"
+            table = "| id | cron | prompt |\n|---|---|---|\n| a | `1 * * * *` | `A` |\n| b | `2 * * * *` | `B` |\n"
+            md.write_text("# Lead crons\n\n" + table)
+            day = dt.date(2026, 1, 1)
+            rec = crons.record(state, "a", "job1", day, 30)
+            self.assertEqual(rec["expires"], "2026-01-31")
+            self.assertEqual(md.read_text(), "# Lead crons\n\n" + table)
+            now = {s["row"]: s["action"] for s in crons.status(md, state, day + dt.timedelta(days=1), 2)}
+            self.assertEqual(now, {"a": "", "b": "missing"})
+            late = {s["row"]: s["action"] for s in crons.status(md, state, day + dt.timedelta(days=29), 2)}
+            self.assertEqual(late["a"], "renew")
+
+    def test_the_schedule_asks_for_no_job_ids(self):
+        text = (ROOT / "hive" / "CRONS.md").read_text(encoding="utf-8")
+        self.assertNotIn("in its row", text)
+        self.assertNotIn("expire after 7 days", text)
 
 
 if __name__ == "__main__":

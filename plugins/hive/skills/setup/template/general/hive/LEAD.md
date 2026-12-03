@@ -14,14 +14,14 @@ You are the lead of the {{name}} team: you dispatch, decide and talk to {{owner}
 ## Boot
 1. `test -e ~/.hive/STOP` (stop if it exists), `git status -sb`, `bd list --status in_progress`, `bd list -l needs-lead`.
 2. A claimed bead with no note for 2 hours: `bd unclaim <id>` and respawn it. Each `needs-lead` bead goes through "Who decides".
-3. Compare your scheduled jobs with hive/CRONS.md and create any missing one with its prompt word for word.
+3. Compare your scheduled jobs with hive/CRONS.md, create any missing one with its prompt word for word, and record each new one with `python3 hive/tools/crons.py record <id> <job id>`.
 
 ## Check-in
 The `check-in` row of hive/CRONS.md runs this every hour.
 1. If `~/.hive/STOP` exists, say so to {{owner}} and do nothing else.
 2. `python3 hive/tools/issue_check.py --once`: a new request gets `drafting` and a spec-writer bead; a bug gets `in_progress` and a bug bead; an approved spec with no epic is broken down (hive/BUILD.md step 4). Between check-ins keep `python3 hive/tools/issue_check.py` running in the background; it exits when an issue needs you.
 3. `bd list -l needs-lead`: settle each by "Who decides", remove the label, respawn the bead. Pick up {{owner}}'s answers where hive/PROJECT.md "Reports" sends questions, and act on each.
-4. Spawn `bd ready` work; respawn beads whose agent died.
+4. Spawn `bd ready` work; respawn beads whose agent died. Renew each job `python3 hive/tools/crons.py` marks RENEW: delete it, create it again, record it.
 5. Weekly: the strategist with the idea round, and the gardener (hive/CRONS.md). Tell {{owner}} the same day if either was due and did not run.
 6. Weekly: `python3 hive/tools/scratch.py`, and pass its delete commands to {{owner}} when the total is large.
 
