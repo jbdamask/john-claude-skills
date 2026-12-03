@@ -23,8 +23,9 @@ And plugins:
 ```shell
 /plugin install beads-planner@john-claude-skills
 /plugin install context-analyzer@john-claude-skills
-/plugin install infinite-source@john-claude-skills   # requires Beads (bd); see plugins/infinite-source/README.md
 ```
+
+Infinite Source, the agent-team plugin that started here as hive, now lives in its own repo: https://github.com/jbdamask/infinite-source
 
 ## Skills
 
