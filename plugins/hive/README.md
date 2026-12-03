@@ -1,5 +1,9 @@
 # hive
 
+## THIS IS AN EXPERIMENTAL ORCHESTRATOR. IT IS GUARANTEED TO MUNCH TOKENS. MAY CAUSE CONFUSION, ANGER, SADNESS, AND SPIKES IN BLOOD PRESSURE.
+
+(But it may also produce something really cool.)
+
 A Claude Code plugin that sets up an agent team in any git repository with one command, `/hive:setup`.
 
 ## Why hive
